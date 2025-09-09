@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>AI Image Caption Generator — Enhanced</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+      body { padding: 2rem; background: #f8fafc; }
+      .card { border-radius: 12px; }
+      .caption-box { background: #eef2ff; padding: 1rem; border-left: 4px solid #4f46e5; border-radius: 6px; }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="card p-4 shadow-sm">
+        <h1 class="mb-1">AI Image Caption Generator</h1>
+        <p class="text-muted">Upload an image to generate captions. Choose model & language, and play audio.</p>
+        <form method="post" enctype="multipart/form-data" class="row g-3 align-items-center">
+          <div class="col-md-6">
+            <label class="form-label">Image</label>
+            <input class="form-control" type="file" name="image" accept="image/*" required>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Model</label>
+            <select name="model" class="form-select">
+              <option value="hf" {% if model_selected == 'hf' %}selected{% endif %}>HuggingFace (best)</option>
+              <option value="simple" {% if model_selected == 'simple' %}selected{% endif %}>Simple (InceptionV3)</option>
+              <option value="rnn" {% if model_selected == 'rnn' %}selected{% endif %}>RNN (placeholder)</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Language</label>
+            <select name="language" class="form-select">
+              <option value="en" {% if language == 'en' %}selected{% endif %}>English</option>
+              <option value="hi" {% if language == 'hi' %}selected{% endif %}>Hindi</option>
+              <option value="es" {% if language == 'es' %}selected{% endif %}>Spanish</option>
+              <option value="fr" {% if language == 'fr' %}selected{% endif %}>French</option>
+              <option value="de" {% if language == 'de' %}selected{% endif %}>German</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <button class="btn btn-primary">Upload & Generate</button>
+          </div>
+        </form>
+
+        {% if filename %}
+        <hr>
+        <div class="row">
+          <div class="col-md-6">
+            <h5>Uploaded Image</h5>
+            <img src="{{ url_for('static', filename='uploads/' + filename) }}" class="img-fluid rounded" alt="Uploaded">
+          </div>
+          <div class="col-md-6">
+            <h5>Generated Caption</h5>
+            {% if caption %}
+              <div class="caption-box mb-2"><strong>{{ caption }}</strong></div>
+              {% if audio_file %}
+                <audio controls>
+                  <source src="{{ url_for('audio', filename=audio_file) }}" type="audio/mpeg">
+                  Your browser does not support the audio element.
+                </audio>
+                <div class="mt-2"><a class="btn btn-outline-secondary btn-sm" href="{{ url_for('audio', filename=audio_file) }}" download>Download MP3</a></div>
+              {% endif %}
+            {% else %}
+              <p class="text-muted">No caption generated.</p>
+            {% endif %}
+          </div>
+        </div>
+        {% endif %}
+
+        <hr>
+        <h6>Notes & Extensions</h6>
+        <ul>
+          <li>Transformer-based captioning is more accurate but heavier. Use a GPU for faster inference.</li>
+          <li>To add a custom RNN captioning model: train on MS-COCO, save tokenizer & weights, and implement `generate_caption_rnn`.</li>
+        </ul>
+      </div>
+    </div>
+  </body>
+</html>
